@@ -1,268 +1,255 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QScrollArea
 from PySide6.QtCore import Qt, QRect, QDate
-from PySide6.QtGui import QPainter, QColor, QFont, QPen
+from PySide6.QtGui import QPainter, QColor, QPen, QFont, QBrush
 from datetime import datetime, timedelta
 
 
-class GanttChart(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.tasks = []
-        self.start_date = None
-        self.end_date = None
-        self.row_height = 40
-        self.day_width = 30
-        self.left_margin = 200
-        self.top_margin = 50
-        
-        self.setMinimumHeight(400)
-        self.setStyleSheet("background-color: white;")
-        
-    def set_tasks(self, tasks):
-        """Définir les tâches à afficher"""
-        self.tasks = tasks
-        
-        if not tasks:
-            self.start_date = QDate.currentDate()
-            self.end_date = self.start_date.addDays(30)
-            self.update()
-            return
-        
-        # Trouver les dates min et max
-        dates = []
-        for task in tasks:
-            if task.due_date:
-                try:
-                    date = QDate.fromString(task.due_date, "yyyy-MM-dd")
-                    if date.isValid():
-                        dates.append(date)
-                except:
-                    pass
-        
-        if dates:
-            self.start_date = min(dates).addDays(-7)  # Marge de 7 jours avant
-            self.end_date = max(dates).addDays(14)    # Marge de 14 jours après
-        else:
-            self.start_date = QDate.currentDate()
-            self.end_date = self.start_date.addDays(30)
-        
-        # Calculer la largeur nécessaire
-        days = self.start_date.daysTo(self.end_date)
-        total_width = self.left_margin + (days * self.day_width) + 50
-        total_height = self.top_margin + (len(tasks) * self.row_height) + 50
-        
-        self.setMinimumSize(total_width, total_height)
-        self.update()
-    
-    def paintEvent(self, event):
-        if not self.tasks or not self.start_date:
-            return
-        
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing)
-        
-        # Dessiner l'en-tête des dates
-        self._draw_header(painter)
-        
-        # Dessiner la grille
-        self._draw_grid(painter)
-        
-        # Dessiner les tâches
-        self._draw_tasks(painter)
-        
-        # Dessiner la ligne "aujourd'hui"
-        self._draw_today_line(painter)
-    
-    def _draw_header(self, painter):
-        """Dessiner l'en-tête avec les dates"""
-        font = QFont("Poppins", 9, QFont.Bold)
-        painter.setFont(font)
-        
-        # Fond de l'en-tête
-        painter.fillRect(0, 0, self.width(), self.top_margin, QColor("#495057"))
-        
-        # Dates
-        painter.setPen(QColor("#ffffff"))
-        current_date = self.start_date
-        x = self.left_margin
-        
-        while current_date <= self.end_date:
-            # Dessiner le jour
-            day_text = current_date.toString("dd")
-            month_text = current_date.toString("MMM")
-            
-            painter.drawText(x, 15, self.day_width, 15, Qt.AlignCenter, day_text)
-            
-            # Dessiner le mois (seulement le 1er du mois)
-            if current_date.day() == 1:
-                painter.drawText(x, 32, self.day_width * 3, 15, Qt.AlignLeft, month_text.upper())
-            
-            # Ligne de séparation
-            painter.setPen(QColor("#6c757d"))
-            painter.drawLine(x, 0, x, self.top_margin)
-            
-            painter.setPen(QColor("#ffffff"))
-            x += self.day_width
-            current_date = current_date.addDays(1)
-    
-    def _draw_grid(self, painter):
-        """Dessiner la grille de fond"""
-        days = self.start_date.daysTo(self.end_date)
-        
-        # Lignes verticales (jours)
-        painter.setPen(QPen(QColor("#e9ecef"), 1))
-        for i in range(days + 1):
-            x = self.left_margin + (i * self.day_width)
-            painter.drawLine(x, self.top_margin, x, self.height())
-        
-        # Lignes horizontales (tâches)
-        for i in range(len(self.tasks) + 1):
-            y = self.top_margin + (i * self.row_height)
-            painter.drawLine(0, y, self.width(), y)
-        
-        # Colorer les week-ends
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor("#f8f9fa"))
-        current_date = self.start_date
-        x = self.left_margin
-        
-        while current_date <= self.end_date:
-            if current_date.dayOfWeek() in [6, 7]:  # Samedi ou Dimanche
-                rect = QRect(x, self.top_margin, self.day_width, 
-                           len(self.tasks) * self.row_height)
-                painter.drawRect(rect)
-            x += self.day_width
-            current_date = current_date.addDays(1)
-    
-    def _draw_tasks(self, painter):
-        """Dessiner les barres de tâches"""
-        font = QFont("Poppins", 9)
-        painter.setFont(font)
-        
-        for i, task in enumerate(self.tasks):
-            y = self.top_margin + (i * self.row_height)
-            
-            # Nom de la tâche (colonne gauche)
-            painter.setPen(QColor("#2c3e50"))
-            task_name = task.title[:25] + "..." if len(task.title) > 25 else task.title
-            painter.drawText(10, y + 5, self.left_margin - 20, self.row_height - 10,
-                           Qt.AlignLeft | Qt.AlignVCenter, task_name)
-            
-            # Barre de la tâche
-            if task.due_date:
-                try:
-                    due_date = QDate.fromString(task.due_date, "yyyy-MM-dd")
-                    if due_date.isValid():
-                        # Position de la barre
-                        days_from_start = self.start_date.daysTo(due_date)
-                        x = self.left_margin + (days_from_start * self.day_width)
-                        
-                        # Durée de la barre (5 jours par défaut)
-                        bar_width = 5 * self.day_width
-                        bar_height = self.row_height - 10
-                        
-                        # Couleur selon le statut
-                        if task.status == "DONE":
-                            color = QColor("#28a745")
-                        elif due_date < QDate.currentDate():
-                            color = QColor("#dc3545")  # En retard
-                        elif due_date == QDate.currentDate():
-                            color = QColor("#ffc107")  # Aujourd'hui
-                        else:
-                            color = QColor("#e30613")  # À venir
-                        
-                        # Dessiner la barre
-                        painter.setPen(Qt.NoPen)
-                        painter.setBrush(color)
-                        bar_rect = QRect(x, y + 5, bar_width, bar_height)
-                        painter.drawRoundedRect(bar_rect, 4, 4)
-                        
-                        # Texte sur la barre
-                        painter.setPen(QColor("#ffffff"))
-                        assignee = task.assignee[:10] if task.assignee else "Non assigné"
-                        painter.drawText(bar_rect, Qt.AlignCenter, assignee)
-                        
-                except:
-                    pass
-    
-    def _draw_today_line(self, painter):
-        """Dessiner une ligne pour marquer aujourd'hui"""
-        today = QDate.currentDate()
-        if self.start_date <= today <= self.end_date:
-            days_from_start = self.start_date.daysTo(today)
-            x = self.left_margin + (days_from_start * self.day_width)
-            
-            painter.setPen(QPen(QColor("#ff0715"), 2, Qt.DashLine))
-            painter.drawLine(x, self.top_margin, x, self.height())
-            
-            # Étiquette "AUJOURD'HUI"
-            painter.setPen(QColor("#ffffff"))
-            painter.setBrush(QColor("#ff0715"))
-            label_rect = QRect(x - 50, self.top_margin - 20, 100, 18)
-            painter.drawRoundedRect(label_rect, 4, 4)
-            painter.drawText(label_rect, Qt.AlignCenter, "AUJOURD'HUI")
-
-
 class GanttWidget(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, task_repo, parent=None):
         super().__init__(parent)
+        self.task_repo = task_repo
+        self.tasks = []
         self.setup_ui()
-    
+        
     def setup_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         
-        # Titre
-        title_label = QLabel("📊 Diagramme de Gantt")
-        title_label.setStyleSheet("""
-            QLabel {
-                font-size: 18pt;
-                font-weight: bold;
-                color: #e30613;
-                padding: 15px;
-                background-color: #f8f9fa;
-                border-bottom: 3px solid #e30613;
-            }
-        """)
-        layout.addWidget(title_label)
-        
-        # Zone de défilement pour le Gantt
+        # Zone de défilement
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
-        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         
-        self.gantt_chart = GanttChart()
-        scroll.setWidget(self.gantt_chart)
+        # Widget de dessin
+        self.canvas = GanttCanvas(self.task_repo)
+        scroll.setWidget(self.canvas)
         
         layout.addWidget(scroll)
         
-        # Légende
-        legend_layout = QHBoxLayout()
-        legend_layout.setContentsMargins(20, 10, 20, 10)
+    def refresh(self):
+        self.canvas.refresh()
+
+
+class GanttCanvas(QWidget):
+    def __init__(self, task_repo, parent=None):
+        super().__init__(parent)
+        self.task_repo = task_repo
+        self.tasks = []
+        self.start_date = None
+        self.end_date = None
+        self.setMinimumSize(1200, 600)
+        self.refresh()
         
-        legends = [
-            ("#28a745", "✅ Terminé"),
-            ("#e30613", "📌 À venir"),
-            ("#ffc107", "⚡ Aujourd'hui"),
-            ("#dc3545", "⚠️ En retard"),
-        ]
+    def refresh(self):
+        self.tasks = self.task_repo.get_all_tasks()
+        self.calculate_dates()
+        self.update()
         
-        for color, text in legends:
-            color_box = QLabel()
-            color_box.setFixedSize(20, 20)
-            color_box.setStyleSheet(f"background-color: {color}; border-radius: 4px;")
+    def calculate_dates(self):
+        if not self.tasks:
+            today = datetime.now()
+            self.start_date = today
+            self.end_date = today + timedelta(days=30)
+            return
             
-            text_label = QLabel(text)
-            text_label.setStyleSheet("font-weight: 600; padding-left: 5px;")
+        dates = []
+        for task in self.tasks:
+            try:
+                if task.due_date:
+                    date = datetime.strptime(task.due_date, "%Y-%m-%d")
+                    dates.append(date)
+            except:
+                pass
+                
+        if dates:
+            self.start_date = min(dates) - timedelta(days=7)
+            self.end_date = max(dates) + timedelta(days=7)
+        else:
+            today = datetime.now()
+            self.start_date = today
+            self.end_date = today + timedelta(days=30)
             
-            legend_layout.addWidget(color_box)
-            legend_layout.addWidget(text_label)
-            legend_layout.addSpacing(20)
+    def paintEvent(self, event):
+        if not self.tasks:
+            painter = QPainter(self)
+            painter.drawText(self.rect(), Qt.AlignCenter, "Aucune tâche à afficher")
+            return
+            
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
         
-        legend_layout.addStretch()
-        layout.addLayout(legend_layout)
-    
-    def refresh_gantt(self, tasks):
-        """Rafraîchir le Gantt avec de nouvelles tâches"""
-        self.gantt_chart.set_tasks(tasks)
+        # Dimensions
+        margin_left = 250
+        margin_top = 150  # Augmenté pour laisser de la place au titre
+        row_height = 40
+        day_width = 30
+        
+        # Calculer le nombre de jours
+        total_days = (self.end_date - self.start_date).days
+        
+        # Redimensionner le widget si nécessaire
+        min_width = margin_left + (total_days * day_width) + 50
+        min_height = margin_top + (len(self.tasks) * row_height) + 100
+        self.setMinimumSize(min_width, min_height)
+        
+        # Dessiner le titre en haut à gauche
+        title_font = QFont("Poppins", 18, QFont.Bold)
+        painter.setFont(title_font)
+        painter.setPen(QColor("#e30613"))
+        painter.drawText(20, 40, "Diagramme de Gantt - Vue chronologique")
+        
+        # Sous-titre
+        subtitle_font = QFont("Poppins", 10)
+        painter.setFont(subtitle_font)
+        painter.setPen(QColor("#6c757d"))
+        painter.drawText(20, 65, f"Période : {self.start_date.strftime('%d/%m/%Y')} - {self.end_date.strftime('%d/%m/%Y')}")
+        painter.drawText(20, 85, f"Nombre de tâches : {len(self.tasks)}")
+        
+        # Dessiner l'en-tête des mois
+        header_font = QFont("Poppins", 10, QFont.Bold)
+        painter.setFont(header_font)
+        
+        current_date = self.start_date
+        x_pos = margin_left
+        current_month = None
+        month_start_x = margin_left
+        
+        while current_date <= self.end_date:
+            month = current_date.strftime("%B %Y")
+            
+            if month != current_month:
+                if current_month is not None:
+                    # Dessiner le mois précédent
+                    month_width = x_pos - month_start_x
+                    painter.setPen(QPen(QColor("#dee2e6"), 2))
+                    painter.drawRect(month_start_x, margin_top - 60, month_width, 30)
+                    painter.setPen(QColor("#495057"))
+                    painter.drawText(QRect(month_start_x, margin_top - 60, month_width, 30), 
+                                   Qt.AlignCenter, current_month)
+                
+                current_month = month
+                month_start_x = x_pos
+                
+            current_date += timedelta(days=1)
+            x_pos += day_width
+            
+        # Dessiner le dernier mois
+        if current_month:
+            month_width = x_pos - month_start_x
+            painter.setPen(QPen(QColor("#dee2e6"), 2))
+            painter.drawRect(month_start_x, margin_top - 60, month_width, 30)
+            painter.setPen(QColor("#495057"))
+            painter.drawText(QRect(month_start_x, margin_top - 60, month_width, 30), 
+                           Qt.AlignCenter, current_month)
+        
+        # Dessiner l'en-tête des jours
+        day_font = QFont("Poppins", 8)
+        painter.setFont(day_font)
+        
+        current_date = self.start_date
+        x_pos = margin_left
+        
+        while current_date <= self.end_date:
+            day = current_date.strftime("%d")
+            
+            # Couleur de fond pour aujourd'hui
+            if current_date.date() == datetime.now().date():
+                painter.fillRect(x_pos, margin_top - 30, day_width, 30, QColor("#ffe5e7"))
+            
+            painter.setPen(QColor("#6c757d"))
+            painter.drawText(QRect(x_pos, margin_top - 30, day_width, 30), 
+                           Qt.AlignCenter, day)
+            
+            # Ligne verticale
+            painter.setPen(QPen(QColor("#e9ecef"), 1))
+            painter.drawLine(x_pos, margin_top, x_pos, margin_top + len(self.tasks) * row_height)
+            
+            current_date += timedelta(days=1)
+            x_pos += day_width
+        
+        # Ligne horizontale de séparation header/contenu
+        painter.setPen(QPen(QColor("#dee2e6"), 2))
+        painter.drawLine(0, margin_top, self.width(), margin_top)
+        
+        # Dessiner les tâches
+        task_font = QFont("Poppins", 9)
+        painter.setFont(task_font)
+        
+        y_pos = margin_top
+        
+        for task in self.tasks:
+            # Nom de la tâche (colonne de gauche)
+            painter.setPen(QColor("#2c3e50"))
+            text_rect = QRect(10, y_pos, margin_left - 20, row_height)
+            
+            # Tronquer le texte si trop long
+            task_text = task.title if len(task.title) <= 30 else task.title[:27] + "..."
+            painter.drawText(text_rect, Qt.AlignVCenter | Qt.AlignLeft, task_text)
+            
+            # Ligne de séparation
+            painter.setPen(QPen(QColor("#dee2e6"), 1))
+            painter.drawLine(0, y_pos + row_height, self.width(), y_pos + row_height)
+            
+            # Barre de la tâche
+            if task.due_date:
+                try:
+                    due_date = datetime.strptime(task.due_date, "%Y-%m-%d")
+                    
+                    # Position de début (7 jours avant l'échéance)
+                    start_task_date = due_date - timedelta(days=7)
+                    
+                    days_from_start = (start_task_date - self.start_date).days
+                    task_x = margin_left + (days_from_start * day_width)
+                    task_width = 7 * day_width  # 7 jours de durée
+                    
+                    # Couleur selon le statut
+                    if task.status == "DONE":
+                        color = QColor("#28a745")
+                    elif due_date < datetime.now():
+                        color = QColor("#dc3545")  # En retard
+                    else:
+                        color = QColor("#e30613")
+                    
+                    # Dessiner la barre
+                    painter.fillRect(task_x, y_pos + 8, task_width, row_height - 16, color)
+                    
+                    # Bordure
+                    painter.setPen(QPen(color.darker(120), 2))
+                    painter.drawRect(task_x, y_pos + 8, task_width, row_height - 16)
+                    
+                    # Assigné à (nom dans la barre)
+                    if task.assignee:
+                        painter.setPen(QColor("#ffffff"))
+                        assignee_text = task.assignee if len(task.assignee) <= 10 else task.assignee[:8] + ".."
+                        painter.drawText(QRect(task_x, y_pos + 8, task_width, row_height - 16),
+                                       Qt.AlignCenter, assignee_text)
+                    
+                except Exception as e:
+                    pass
+            
+            y_pos += row_height
+        
+        # Légende (en bas, après toutes les tâches)
+        legend_y = margin_top + len(self.tasks) * row_height + 30
+        legend_font = QFont("Poppins", 10, QFont.Bold)
+        painter.setFont(legend_font)
+        
+        painter.setPen(QColor("#495057"))
+        painter.drawText(20, legend_y, "Légende :")
+        
+        legend_font_normal = QFont("Poppins", 9)
+        painter.setFont(legend_font_normal)
+        
+        # Carré rouge - En cours
+        painter.fillRect(20, legend_y + 10, 20, 15, QColor("#e30613"))
+        painter.setPen(QColor("#495057"))
+        painter.drawText(50, legend_y + 22, "En cours")
+        
+        # Carré vert - Terminé
+        painter.fillRect(150, legend_y + 10, 20, 15, QColor("#28a745"))
+        painter.drawText(180, legend_y + 22, "Terminé")
+        
+        # Carré rouge foncé - En retard
+        painter.fillRect(280, legend_y + 10, 20, 15, QColor("#dc3545"))
+        painter.drawText(310, legend_y + 22, "En retard")

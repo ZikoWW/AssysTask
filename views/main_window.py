@@ -45,6 +45,10 @@ class MainWindow(QMainWindow):
             }
         """)
 
+        # Initialiser le widget Gantt
+        self.gantt_widget = GanttWidget(self.repo)
+        self.ui.verticalLayout_gantt.addWidget(self.gantt_widget)
+
         self._setup_table()
         self._setup_overview_table()
         self._connect_signals()
@@ -53,6 +57,7 @@ class MainWindow(QMainWindow):
         self.refresh_overview_table()
         self.refresh_tasks_for_selected_date()
         self.refresh_notes_list()
+        self.refresh_gantt()
 
     def _setup_table(self):
         self.ui.tableTasks.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -80,6 +85,9 @@ class MainWindow(QMainWindow):
 
         self.ui.tableTasks.itemSelectionChanged.connect(self.on_table_selection_changed)
         self.ui.calendarTasks.selectionChanged.connect(self.refresh_tasks_for_selected_date)
+        
+        # Rafraîchir le Gantt quand on change d'onglet
+        self.ui.tabMain.currentChanged.connect(self.on_tab_changed)
 
     def refresh_table(self):
         tasks = self.repo.get_all_tasks()
@@ -130,6 +138,15 @@ class MainWindow(QMainWindow):
             return
         self.ui.textDescription.setPlainText(task.description)
 
+    def on_tab_changed(self, index):
+        # Si on ouvre l'onglet Gantt (index 4), rafraîchir
+        if index == 4:
+            self.refresh_gantt()
+    
+    def refresh_gantt(self):
+        if hasattr(self, 'gantt_widget'):
+            self.gantt_widget.refresh()
+
     def add_task(self):
         title, ok = QInputDialog.getText(self, "Nouvelle tâche", "Titre:", QLineEdit.Normal)
         if not ok or not title.strip():
@@ -150,6 +167,7 @@ class MainWindow(QMainWindow):
         self.refresh_table()
         self.refresh_overview_table()
         self.refresh_tasks_for_selected_date()
+        self.refresh_gantt()
 
     def edit_task(self):
         task = self.get_selected_task()
@@ -181,6 +199,7 @@ class MainWindow(QMainWindow):
         self.refresh_table()
         self.refresh_overview_table()
         self.refresh_tasks_for_selected_date()
+        self.refresh_gantt()
 
     def delete_task(self):
         task = self.get_selected_task()
@@ -202,6 +221,7 @@ class MainWindow(QMainWindow):
         self.refresh_table()
         self.refresh_overview_table()
         self.refresh_tasks_for_selected_date()
+        self.refresh_gantt()
 
     def mark_done(self):
         task = self.get_selected_task()
@@ -214,6 +234,7 @@ class MainWindow(QMainWindow):
         self.refresh_table()
         self.refresh_overview_table()
         self.refresh_tasks_for_selected_date()
+        self.refresh_gantt()
 
     def save_note(self):
         title = self.ui.noteTitle.text().strip()
