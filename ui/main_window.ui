@@ -101,6 +101,7 @@
       <property name="currentIndex">
        <number>0</number>
       </property>
+      <!-- Onglet 1 : Accueil -->
       <widget class="QWidget" name="tabHome">
        <attribute name="title">
         <string>Accueil</string>
@@ -198,6 +199,7 @@
         </item>
        </layout>
       </widget>
+      <!-- Onglet 2 : Vue globale -->
       <widget class="QWidget" name="tabOverview">
        <attribute name="title">
         <string>Vue globale</string>
@@ -237,7 +239,31 @@
         </item>
        </layout>
       </widget>
-      <!-- Onglet 3 : Bloc-notes -->
+      <!-- Onglet 3 : Diagramme de Gantt (NOUVELLE POSITION) -->
+      <widget class="QWidget" name="tabGantt">
+       <attribute name="title">
+        <string>Gantt</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_gantt">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+       </layout>
+      </widget>
+
+      <!-- Onglet 4 : Bloc-notes (NOUVELLE POSITION) -->
       <widget class="QWidget" name="tabNotes">
        <attribute name="title">
         <string>Bloc-notes</string>
@@ -267,7 +293,7 @@
        </layout>
       </widget>
 
-      <!-- Onglet 4 : Mes notes enregistrées (nouveau) -->
+      <!-- Onglet 5 : Mes notes (NOUVELLE POSITION) -->
       <widget class="QWidget" name="tabMyNotes">
        <attribute name="title">
         <string>Mes notes</string>
@@ -326,30 +352,6 @@
           </item>
          </layout>
         </item>
-       </layout>
-      </widget>
-
-      <!-- Onglet 5 : Diagramme de Gantt (nouveau) -->
-      <widget class="QWidget" name="tabGantt">
-       <attribute name="title">
-        <string>Gantt</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_gantt">
-        <property name="spacing">
-         <number>0</number>
-        </property>
-        <property name="leftMargin">
-         <number>0</number>
-        </property>
-        <property name="topMargin">
-         <number>0</number>
-        </property>
-        <property name="rightMargin">
-         <number>0</number>
-        </property>
-        <property name="bottomMargin">
-         <number>0</number>
-        </property>
        </layout>
       </widget>
 

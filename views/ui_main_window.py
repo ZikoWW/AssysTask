@@ -169,6 +169,13 @@ class Ui_MainWindow(object):
         self.verticalLayout_overview.addWidget(self.tableOverview)
 
         self.tabMain.addTab(self.tabOverview, "")
+        self.tabGantt = QWidget()
+        self.tabGantt.setObjectName(u"tabGantt")
+        self.verticalLayout_gantt = QVBoxLayout(self.tabGantt)
+        self.verticalLayout_gantt.setSpacing(0)
+        self.verticalLayout_gantt.setObjectName(u"verticalLayout_gantt")
+        self.verticalLayout_gantt.setContentsMargins(0, 0, 0, 0)
+        self.tabMain.addTab(self.tabGantt, "")
         self.tabNotes = QWidget()
         self.tabNotes.setObjectName(u"tabNotes")
         self.verticalLayout_notes = QVBoxLayout(self.tabNotes)
@@ -236,13 +243,6 @@ class Ui_MainWindow(object):
         self.horizontalLayout_mynotes.addLayout(self.verticalLayout_note_detail)
 
         self.tabMain.addTab(self.tabMyNotes, "")
-        self.tabGantt = QWidget()
-        self.tabGantt.setObjectName(u"tabGantt")
-        self.verticalLayout_gantt = QVBoxLayout(self.tabGantt)
-        self.verticalLayout_gantt.setSpacing(0)
-        self.verticalLayout_gantt.setObjectName(u"verticalLayout_gantt")
-        self.verticalLayout_gantt.setContentsMargins(0, 0, 0, 0)
-        self.tabMain.addTab(self.tabGantt, "")
 
         self.verticalLayout_root.addWidget(self.tabMain)
 
@@ -292,6 +292,7 @@ class Ui_MainWindow(object):
         ___qtablewidgetitem8 = self.tableOverview.horizontalHeaderItem(4)
         ___qtablewidgetitem8.setText(QCoreApplication.translate("MainWindow", u"\u00c9ch\u00e9ance", None));
         self.tabMain.setTabText(self.tabMain.indexOf(self.tabOverview), QCoreApplication.translate("MainWindow", u"Vue globale", None))
+        self.tabMain.setTabText(self.tabMain.indexOf(self.tabGantt), QCoreApplication.translate("MainWindow", u"Gantt", None))
         self.noteTitle.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Titre de la note", None))
         self.noteContent.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Contenu de la note...", None))
         self.btnSaveNote.setText(QCoreApplication.translate("MainWindow", u"Enregistrer la note", None))
@@ -302,6 +303,5 @@ class Ui_MainWindow(object):
         self.btnEditNote.setText(QCoreApplication.translate("MainWindow", u"Modifier", None))
         self.btnDeleteNote.setText(QCoreApplication.translate("MainWindow", u"Supprimer", None))
         self.tabMain.setTabText(self.tabMain.indexOf(self.tabMyNotes), QCoreApplication.translate("MainWindow", u"Mes notes", None))
-        self.tabMain.setTabText(self.tabMain.indexOf(self.tabGantt), QCoreApplication.translate("MainWindow", u"Gantt", None))
     # retranslateUi
 

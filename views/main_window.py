@@ -91,14 +91,29 @@ class MainWindow(QMainWindow):
         self.ui.tabMain.currentChanged.connect(self.on_tab_changed)
 
     def refresh_table(self):
+        print("\n🔄 refresh_table() appelé")
         tasks = self.repo.get_all_tasks()
+        print(f"📊 Nombre de tâches à afficher: {len(tasks)}")
+        
         self.ui.tableTasks.setRowCount(len(tasks))
+        
         for row, task in enumerate(tasks):
+            print(f"  Ligne {row}: {task.title} | {task.assignee} | {task.status} | {task.start_date} → {task.due_date}")
+            
             self.ui.tableTasks.setItem(row, 0, self._new_item(task.title))
             self.ui.tableTasks.setItem(row, 1, self._new_item(task.assignee))
             self.ui.tableTasks.setItem(row, 2, self._new_item(task.status))
-            self.ui.tableTasks.setItem(row, 3, self._new_item(task.due_date))
+            
+            # Afficher les dates
+            if task.start_date and task.start_date != task.due_date:
+                date_text = f"{task.start_date} → {task.due_date}"
+            else:
+                date_text = task.due_date if task.due_date else "N/A"
+            
+            self.ui.tableTasks.setItem(row, 3, self._new_item(date_text))
             self.ui.tableTasks.item(row, 0).setData(32, task.id)
+        
+        print(f"✅ Tableau rafraîchi avec {len(tasks)} lignes\n")
 
     def refresh_overview_table(self):
         tasks = self.repo.get_all_tasks()
@@ -108,7 +123,15 @@ class MainWindow(QMainWindow):
             self.ui.tableOverview.setItem(row, 1, self._new_item(task.title))
             self.ui.tableOverview.setItem(row, 2, self._new_item(task.assignee))
             self.ui.tableOverview.setItem(row, 3, self._new_item(task.status))
-            self.ui.tableOverview.setItem(row, 4, self._new_item(task.due_date))
+            
+            # Afficher la période
+            start = getattr(task, 'start_date', '')
+            if start and start != task.due_date:
+                date_text = f"{start} → {task.due_date}"
+            else:
+                date_text = task.due_date if task.due_date else "N/A"
+                
+            self.ui.tableOverview.setItem(row, 4, self._new_item(date_text))
 
     def refresh_tasks_for_selected_date(self):
         qdate = self.ui.calendarTasks.selectedDate()
@@ -140,8 +163,8 @@ class MainWindow(QMainWindow):
         self.ui.textDescription.setPlainText(task.description)
 
     def on_tab_changed(self, index):
-        # Si on ouvre l'onglet Gantt (index 4), rafraîchir
-        if index == 4:
+        # Si on ouvre l'onglet Gantt (index 2 maintenant), rafraîchir
+        if index == 2:
             self.refresh_gantt()
     
     def refresh_gantt(self):
@@ -195,10 +218,14 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Succès", "Tâche modifiée avec succès!")
 
     def delete_task(self):
+        print("\n🗑️ delete_task() appelé")
         task = self.get_selected_task()
         if not task:
+            print("⚠️ Aucune tâche sélectionnée")
             QMessageBox.warning(self, "Supprimer", "Aucune tâche sélectionnée.")
             return
+
+        print(f"📝 Tâche sélectionnée: ID:{task.id} | {task.title}")
 
         reply = QMessageBox.question(
             self,
@@ -206,15 +233,21 @@ class MainWindow(QMainWindow):
             f"Supprimer la tâche '{task.title}' ?",
             QMessageBox.Yes | QMessageBox.No,
         )
+        
         if reply != QMessageBox.Yes:
+            print("❌ Suppression annulée par l'utilisateur")
             return
 
+        print(f"✅ Suppression confirmée, appel de delete_task({task.id})")
         self.repo.delete_task(task.id)
         self.ui.textDescription.clear()
+        
+        print("🔄 Rafraîchissement des vues...")
         self.refresh_table()
         self.refresh_overview_table()
         self.refresh_tasks_for_selected_date()
         self.refresh_gantt()
+        print("✅ Suppression terminée\n")
 
     def mark_done(self):
         task = self.get_selected_task()
