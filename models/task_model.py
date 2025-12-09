@@ -4,10 +4,11 @@ from datetime import datetime
 
 
 class Task:
-    def __init__(self, task_id, title, description, due_date, status="TODO", assignee=""):
+    def __init__(self, task_id, title, description, start_date, due_date, status="TODO", assignee=""):
         self.id = task_id
         self.title = title
         self.description = description
+        self.start_date = start_date  # Nouveau champ
         self.due_date = due_date      # string "YYYY-MM-DD"
         self.status = status          # "TODO" / "IN_PROGRESS" / "DONE"
         self.assignee = assignee
@@ -17,9 +18,10 @@ class Task:
             "id": self.id,
             "title": self.title,
             "description": self.description,
+            "start_date": self.start_date,  # Nouveau
             "due_date": self.due_date,
-            "status": self.status,
             "assignee": self.assignee,
+            "status": self.status,
         }
 
     @staticmethod
@@ -28,6 +30,7 @@ class Task:
             task_id=data.get("id"),
             title=data.get("title", ""),
             description=data.get("description", ""),
+            start_date=data.get("start_date", ""),  # Nouveau champ
             due_date=data.get("due_date", ""),
             status=data.get("status", "TODO"),
             assignee=data.get("assignee", ""),
@@ -61,18 +64,12 @@ class TaskRepository:
             return 1
         return max(task.id for task in self.tasks) + 1
 
-    def add_task(self, title, description, due_date, assignee=""):
-        new_id = self._generate_id()
-        task = Task(
-            task_id=new_id,
-            title=title,
-            description=description,
-            due_date=due_date,
-            status="TODO",
-            assignee=assignee,
-        )
+    def add_task(self, title: str, description: str = "", start_date: str = "", 
+                 due_date: str = "", assignee: str = "", status: str = "TODO") -> Task:
+        task = Task(self.next_id, title, description, start_date, due_date, assignee, status)
         self.tasks.append(task)
-        self.save()
+        self.next_id += 1
+        self.save_tasks()
         return task
 
     def update_task(self, task):

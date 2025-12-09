@@ -12,6 +12,7 @@ from PySide6.QtCore import QDate, Qt, QSize
 from PySide6.QtGui import QFont
 from .ui_main_window import Ui_MainWindow
 from .gantt_widget import GanttWidget
+from .task_dialog import TaskDialog
 from models.task_model import TaskRepository, Task
 from models.note_model import NoteRepository, Note
 
@@ -148,26 +149,25 @@ class MainWindow(QMainWindow):
             self.gantt_widget.refresh()
 
     def add_task(self):
-        title, ok = QInputDialog.getText(self, "Nouvelle tâche", "Titre:", QLineEdit.Normal)
-        if not ok or not title.strip():
-            return
-
-        assignee, ok = QInputDialog.getText(self, "Nouvelle tâche", "Assigné à:", QLineEdit.Normal)
-        if not ok:
-            assignee = ""
-
-        qdate = self.ui.calendarTasks.selectedDate()
-        date_str = qdate.toString("yyyy-MM-dd")
-
-        description, ok = QInputDialog.getMultiLineText(self, "Nouvelle tâche", "Description:")
-        if not ok:
-            description = ""
-
-        self.repo.add_task(title=title.strip(), description=description, due_date=date_str, assignee=assignee.strip())
-        self.refresh_table()
-        self.refresh_overview_table()
-        self.refresh_tasks_for_selected_date()
-        self.refresh_gantt()
+        dialog = TaskDialog(self)
+        
+        if dialog.exec():
+            data = dialog.get_task_data()
+            
+            self.repo.add_task(
+                title=data['title'],
+                description=data['description'],
+                start_date=data['start_date'],
+                due_date=data['due_date'],
+                assignee=data['assignee']
+            )
+            
+            self.refresh_table()
+            self.refresh_overview_table()
+            self.refresh_tasks_for_selected_date()
+            self.refresh_gantt()
+            
+            QMessageBox.information(self, "Succès", f"Tâche '{data['title']}' créée avec succès!")
 
     def edit_task(self):
         task = self.get_selected_task()
@@ -175,31 +175,24 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Modifier", "Aucune tâche sélectionnée.")
             return
 
-        title, ok = QInputDialog.getText(self, "Modifier tâche", "Titre:", QLineEdit.Normal, task.title)
-        if not ok or not title.strip():
-            return
+        dialog = TaskDialog(self, task=task)
+        
+        if dialog.exec():
+            data = dialog.get_task_data()
+            
+            task.title = data['title']
+            task.assignee = data['assignee']
+            task.description = data['description']
+            task.start_date = data['start_date']
+            task.due_date = data['due_date']
 
-        assignee, ok = QInputDialog.getText(self, "Modifier tâche", "Assigné à:", QLineEdit.Normal, task.assignee)
-        if not ok:
-            assignee = task.assignee
-
-        description, ok = QInputDialog.getMultiLineText(self, "Modifier tâche", "Description:", task.description)
-        if not ok:
-            description = task.description
-
-        qdate = self.ui.calendarTasks.selectedDate()
-        date_str = qdate.toString("yyyy-MM-dd")
-
-        task.title = title.strip()
-        task.assignee = assignee.strip()
-        task.description = description
-        task.due_date = date_str
-
-        self.repo.update_task(task)
-        self.refresh_table()
-        self.refresh_overview_table()
-        self.refresh_tasks_for_selected_date()
-        self.refresh_gantt()
+            self.repo.update_task(task)
+            self.refresh_table()
+            self.refresh_overview_table()
+            self.refresh_tasks_for_selected_date()
+            self.refresh_gantt()
+            
+            QMessageBox.information(self, "Succès", "Tâche modifiée avec succès!")
 
     def delete_task(self):
         task = self.get_selected_task()

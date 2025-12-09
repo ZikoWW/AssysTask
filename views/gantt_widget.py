@@ -191,23 +191,30 @@ class GanttCanvas(QWidget):
             painter.setPen(QPen(QColor("#dee2e6"), 1))
             painter.drawLine(0, y_pos + row_height, self.width(), y_pos + row_height)
             
-            # Barre de la tâche
+            # Barre de la tâche avec VRAIES dates
             if task.due_date:
                 try:
-                    due_date = datetime.strptime(task.due_date, "%Y-%m-%d")
+                    # Utiliser start_date si disponible, sinon 7 jours avant
+                    if hasattr(task, 'start_date') and task.start_date:
+                        start_task = datetime.strptime(task.start_date, "%Y-%m-%d")
+                    else:
+                        due_date = datetime.strptime(task.due_date, "%Y-%m-%d")
+                        start_task = due_date - timedelta(days=7)
                     
-                    # Position de début (7 jours avant l'échéance)
-                    start_task_date = due_date - timedelta(days=7)
+                    end_task = datetime.strptime(task.due_date, "%Y-%m-%d")
                     
-                    days_from_start = (start_task_date - self.start_date).days
+                    # Calculer la durée réelle
+                    duration_days = (end_task - start_task).days
+                    
+                    days_from_start = (start_task - self.start_date).days
                     task_x = margin_left + (days_from_start * day_width)
-                    task_width = 7 * day_width  # 7 jours de durée
+                    task_width = max(duration_days * day_width, day_width)  # Min 1 jour
                     
                     # Couleur selon le statut
                     if task.status == "DONE":
                         color = QColor("#28a745")
-                    elif due_date < datetime.now():
-                        color = QColor("#dc3545")  # En retard
+                    elif end_task < datetime.now():
+                        color = QColor("#dc3545")
                     else:
                         color = QColor("#e30613")
                     
@@ -218,7 +225,7 @@ class GanttCanvas(QWidget):
                     painter.setPen(QPen(color.darker(120), 2))
                     painter.drawRect(task_x, y_pos + 8, task_width, row_height - 16)
                     
-                    # Assigné à (nom dans la barre)
+                    # Assigné à
                     if task.assignee:
                         painter.setPen(QColor("#ffffff"))
                         assignee_text = task.assignee if len(task.assignee) <= 10 else task.assignee[:8] + ".."
