@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/">
+    <file>ui/logo_assystem.png</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1100</width>
+    <height>700</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>AssystTask</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_root">
+    <item>
+     <widget class="QFrame" name="headerFrame">
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <layout class="QHBoxLayout" name="horizontalLayout_header">
+       <property name="leftMargin">
+        <number>20</number>
+       </property>
+       <property name="topMargin">
+        <number>10</number>
+       </property>
+       <property name="rightMargin">
+        <number>20</number>
+       </property>
+       <property name="bottomMargin">
+        <number>10</number>
+       </property>
+       <property name="spacing">
+        <number>15</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="labelLogo">
+         <property name="minimumSize">
+          <size>
+           <width>180</width>
+           <height>70</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>250</width>
+           <height>90</height>
+          </size>
+         </property>
+         <property name="pixmap">
+          <pixmap>logo_assystem.png</pixmap>
+         </property>
+         <property name="scaledContents">
+          <bool>true</bool>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelTitle">
+         <property name="minimumSize">
+          <size>
+           <width>300</width>
+           <height>60</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>AssystTask</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignVCenter|Qt::AlignLeft</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="horizontalSpacer_header">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QTabWidget" name="tabMain">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="tabHome">
+       <attribute name="title">
+        <string>Accueil</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="horizontalLayout_home">
+        <item>
+         <layout class="QVBoxLayout" name="verticalLayout_home_left">
+          <item>
+           <widget class="QTableWidget" name="tableTasks">
+            <property name="columnCount">
+             <number>4</number>
+            </property>
+            <column>
+             <property name="text">
+              <string>Titre</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Assigné à</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Statut</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Échéance</string>
+             </property>
+            </column>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_home_buttons">
+            <item>
+             <widget class="QPushButton" name="btnAddTask">
+              <property name="text">
+               <string>Nouvelle tâche</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnEditTask">
+              <property name="text">
+               <string>Modifier</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnDeleteTask">
+              <property name="text">
+               <string>Supprimer</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnMarkDone">
+              <property name="text">
+               <string>Marquer terminé</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="verticalLayout_home_right">
+          <item>
+           <widget class="QCalendarWidget" name="calendarTasks"/>
+          </item>
+          <item>
+           <widget class="QLabel" name="labelTasksForDate">
+            <property name="text">
+             <string>Tâches pour cette date</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QListWidget" name="listTasksForDate"/>
+          </item>
+          <item>
+           <widget class="QLabel" name="labelDescription">
+            <property name="text">
+             <string>Description</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QTextEdit" name="textDescription"/>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tabOverview">
+       <attribute name="title">
+        <string>Vue globale</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_overview">
+        <item>
+         <widget class="QTableWidget" name="tableOverview">
+          <property name="columnCount">
+           <number>5</number>
+          </property>
+          <column>
+           <property name="text">
+            <string>ID</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Titre</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Assigné à</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Statut</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Échéance</string>
+           </property>
+          </column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Onglet 3 : Bloc-notes -->
+      <widget class="QWidget" name="tabNotes">
+       <attribute name="title">
+        <string>Bloc-notes</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_notes">
+        <item>
+         <widget class="QLineEdit" name="noteTitle">
+          <property name="placeholderText">
+           <string>Titre de la note</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTextEdit" name="noteContent">
+          <property name="placeholderText">
+           <string>Contenu de la note...</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnSaveNote">
+          <property name="text">
+           <string>Enregistrer la note</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- Onglet 4 : Mes notes enregistrées (nouveau) -->
+      <widget class="QWidget" name="tabMyNotes">
+       <attribute name="title">
+        <string>Mes notes</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="horizontalLayout_mynotes">
+        <item>
+         <widget class="QListWidget" name="listNotes">
+          <property name="minimumWidth">
+           <number>250</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="verticalLayout_note_detail">
+          <item>
+           <widget class="QLabel" name="labelNoteTitle">
+            <property name="text">
+             <string>Sélectionnez une note</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="labelNoteDate">
+            <property name="text">
+             <string>Créée le : --</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QTextEdit" name="textNoteContent">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+            <property name="placeholderText">
+             <string>Le contenu de la note s'affichera ici...</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_note_buttons">
+            <item>
+             <widget class="QPushButton" name="btnEditNote">
+              <property name="text">
+               <string>Modifier</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnDeleteNote">
+              <property name="text">
+               <string>Supprimer</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- Onglet 5 : Diagramme de Gantt (nouveau) -->
+      <widget class="QWidget" name="tabGantt">
+       <attribute name="title">
+        <string>Gantt</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_gantt">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+       </layout>
+      </widget>
+
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1100</width>
+     <height>21</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+
